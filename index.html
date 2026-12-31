@@ -95,7 +95,7 @@ audio{display:none;width:100%;margin-top:15px}
     <label class="profile-upload" for="profileInput">📷 Choose Profile Picture (Required)</label>
     <input id="profileInput" type="file" accept="image/*">
     <p class="muted" id="profileStatus" style="text-align:center">A profile picture is required to continue.</p>
-    <button class="primary" id="loginButton">Log In / Create User</button>
+    <button type="button" class="primary" id="loginButton">Log In / Create User</button>
     <p class="notice" id="loginMessage" aria-live="polite"></p>
     <p class="muted" style="text-align:center">Your assigned user number cannot be changed. There is no logout.</p>
   </section>
@@ -161,7 +161,7 @@ audio{display:none;width:100%;margin-top:15px}
       <div class="panel">
         <h2>✎ Create a Blog Post</h2>
         <textarea class="field" id="postInput" maxlength="1000" placeholder="What would you like to share?"></textarea>
-        <button class="primary" id="publishButton">Publish Post</button>
+        <button type="button" class="primary" id="publishButton">Publish Post</button>
         <p class="notice" id="blogMessage"></p>
       </div>
       <div class="panel">
@@ -181,6 +181,22 @@ const leaderboardList = $("leaderboardList");
 const loginScreen = $("loginScreen"), mainApp = $("mainApp");
 let db = null, currentUser = null, selectedProfile = null, currentURL = null, avatarURL = null;
 
+function openDatabase(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("CirclistenDB",4);
+    req.onupgradeneeded=event=>{
+      const d=event.target.result;
+      if(!d.objectStoreNames.contains("music")) d.createObjectStore("music");
+      if(!d.objectStoreNames.contains("leaderboard")) d.createObjectStore("leaderboard",{keyPath:"name"});
+      if(!d.objectStoreNames.contains("users")) d.createObjectStore("users",{keyPath:"usernameKey"});
+      if(!d.objectStoreNames.contains("follows")) d.createObjectStore("follows",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("blogs")) d.createObjectStore("blogs",{keyPath:"id"});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+    req.onblocked=()=>reject(new Error("Close other Circlisten tabs and reload."));
+  });
+}
 function requestResult(req){
   return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 }
@@ -201,39 +217,41 @@ function defaultAvatar(name){
 }
 function pictureURL(user){
   if(avatarURL) URL.revokeObjectURL(avatarURL);
-  if(user.picture instanceof Blob && user.picture.size>0){
-    avatarURL=URL.createObjectURL(user.picture);
-  }else{
-    avatarURL=defaultAvatar(user.username);
-  }
+  avatarURL=user.picture instanceof Blob?URL.createObjectURL(user.picture):defaultAvatar(user.username);
   return avatarURL;
 }
-
 $("profilePreview").src=defaultAvatar("?");
 $("profileInput").addEventListener("change",()=>{
-  const f=$("profileInput").files[0];
+  const f=$("profileInput").files && $("profileInput").files[0];
   selectedProfile=null;
   if(!f){
-    $("profileStatus").textContent="A profile picture is required for new accounts.";
     $("profilePreview").src=defaultAvatar("?");
+    $("profileStatus").textContent="A profile picture is required for new accounts.";
     return;
   }
   if(!f.type || !f.type.startsWith("image/")){
-    $("profileStatus").textContent="Please choose a valid image file.";
     $("profileInput").value="";
+    $("profileStatus").textContent="Please choose a valid image file.";
     return;
   }
   if(f.size>5*1024*1024){
-    $("profileStatus").textContent="Please choose an image smaller than 5 MB.";
     $("profileInput").value="";
+    $("profileStatus").textContent="Please choose an image smaller than 5 MB.";
     return;
   }
-  selectedProfile=f;
-  $("profilePreview").src=URL.createObjectURL(f);
-  $("profileStatus").textContent="Picture selected: "+f.name;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    $("profilePreview").src=reader.result;
+    $("profileStatus").textContent="Picture ready: "+f.name;
+    selectedProfile=f;
+  };
+  reader.onerror=()=>{
+    selectedProfile=null;
+    $("profileStatus").textContent="Could not preview that image. Please choose another.";
+  };
+  reader.readAsDataURL(f);
 });
-
-function enterUser(user){
+async function enterUser(user){
   currentUser=user;
   localStorage.setItem("circlistenLoggedInUser",user.usernameKey);
   $("displayUsername").textContent=user.username;
@@ -241,20 +259,75 @@ function enterUser(user){
   $("userAvatar").src=pictureURL(user);
   loginScreen.classList.add("hidden");
   mainApp.classList.remove("hidden");
-  refreshSocial();
+  $("loginMessage").textContent="";
+  await refreshSocial();
   showLeaderboard();
-  restoreLastMusic();
+  await restoreLastMusic();
 }
 
-$("loginButton").addEventListener("click",()=>{
-  if(!db){
-    $("loginMessage").textContent="Circlisten is still starting. Please wait and try again.";
-    return;
-  }
+/* Run a complete user lookup/create/update in one IndexedDB transaction.
+   All requests are queued from IndexedDB callbacks to avoid inactive transactions. */
+function saveOrFindUser(username, pictureFile){
+  return new Promise((resolve,reject)=>{
+    let tx;
+    try{
+      tx=db.transaction("users","readwrite");
+    }catch(error){reject(error);return;}
 
+    const store=tx.objectStore("users");
+    let resultUser=null;
+    let requestError=null;
+
+    tx.oncomplete=()=>resolve(resultUser);
+    tx.onerror=()=>reject(requestError||tx.error||new Error("Database transaction failed."));
+    tx.onabort=()=>reject(requestError||tx.error||new Error("Database transaction was cancelled."));
+
+    const lookup=store.get(username.toLocaleLowerCase());
+    lookup.onerror=()=>{requestError=lookup.error;};
+    lookup.onsuccess=()=>{
+      const existing=lookup.result;
+      if(existing){
+        // Keep the existing permanent number and username.
+        if(pictureFile) existing.picture=pictureFile;
+        if(!(existing.picture instanceof Blob)){
+          requestError=new Error("This account needs a profile picture. Please select one.");
+          tx.abort();
+          return;
+        }
+        resultUser=existing;
+        store.put(existing);
+        return;
+      }
+
+      if(!pictureFile){
+        requestError=new Error("A profile picture is required to create an account.");
+        tx.abort();
+        return;
+      }
+
+      const allRequest=store.getAll();
+      allRequest.onerror=()=>{requestError=allRequest.error;};
+      allRequest.onsuccess=()=>{
+        const all=allRequest.result||[];
+        const highest=all.reduce((max,u)=>Math.max(max,Number(u.number)||0),0);
+        resultUser={
+          usernameKey:username.toLocaleLowerCase(),
+          username:username,
+          number:highest+1,
+          picture:pictureFile,
+          createdAt:Date.now()
+        };
+        store.add(resultUser);
+      };
+    };
+  });
+}
+
+$("loginButton").addEventListener("click",async()=>{
   const username=$("usernameInput").value.trim();
   if(!username){
-    $("loginMessage").textContent="Enter your username.";
+    $("loginMessage").textContent="Please enter a username.";
+    $("usernameInput").focus();
     return;
   }
   if(username.length>24){
@@ -262,146 +335,51 @@ $("loginButton").addEventListener("click",()=>{
     return;
   }
 
-  const usernameKey=username.toLocaleLowerCase();
   const button=$("loginButton");
   button.disabled=true;
-  $("loginMessage").textContent="Checking account…";
+  button.textContent="Logging in…";
+  $("loginMessage").textContent="Checking your account…";
 
-  let resultUser=null;
-  let failure="";
-
-  // Keep all database requests inside request callbacks so the
-  // IndexedDB transaction cannot close between awaited operations.
-  const tx=db.transaction("users","readwrite");
-  const store=tx.objectStore("users");
-  const lookup=store.get(usernameKey);
-
-  lookup.onsuccess=()=>{
-    const existing=lookup.result;
-
-    if(existing){
-      // Existing accounts keep their original number and saved picture.
-      // Only require a new picture if an older account has no valid one.
-      if(existing.picture instanceof Blob && existing.picture.size>0){
-        resultUser=existing;
-      }else if(selectedProfile){
-        existing.picture=selectedProfile;
-        store.put(existing);
-        resultUser=existing;
-      }else{
-        failure="This account needs a profile picture. Please choose one to continue.";
-        tx.abort();
-      }
-      return;
-    }
-
-    // New accounts must have a profile picture.
-    if(!selectedProfile){
-      failure="A profile picture is required to create a new account.";
-      tx.abort();
-      return;
-    }
-
-    const allRequest=store.getAll();
-    allRequest.onsuccess=()=>{
-      const highest=allRequest.result.reduce(
-        (max,user)=>Math.max(max,Number(user.number)||0),0
-      );
-      resultUser={
-        usernameKey,
-        username,
-        number:highest+1,
-        picture:selectedProfile,
-        createdAt:Date.now()
-      };
-      store.add(resultUser);
-    };
-    allRequest.onerror=()=>{
-      failure="Could not read the user list.";
-      tx.abort();
-    };
-  };
-
-  lookup.onerror=()=>{
-    failure="Could not check this username.";
-    tx.abort();
-  };
-
-  tx.oncomplete=()=>{
+  try{
+    const user=await saveOrFindUser(username,selectedProfile);
+    if(!user) throw new Error("The account could not be loaded.");
+    await enterUser(user);
+  }catch(err){
+    $("loginMessage").textContent=err && err.message
+      ? err.message
+      : "Login failed. Please try again.";
+  }finally{
     button.disabled=false;
-    if(resultUser){
-      selectedProfile=null;
-      $("profileInput").value="";
-      enterUser(resultUser);
-    }else{
-      $("loginMessage").textContent="Login could not be completed. Please try again.";
-    }
-  };
-
-  tx.onerror=()=>{
-    button.disabled=false;
-    $("loginMessage").textContent=failure||"Login failed. Please try again.";
-  };
-
-  tx.onabort=()=>{
-    button.disabled=false;
-    $("loginMessage").textContent=failure||"Login was cancelled. Please try again.";
-  };
+    button.textContent="Log In / Create User";
+  }
 });
 
-function boot(){
+async function boot(){
   try{
-    const req=indexedDB.open("CirclistenDB",4);
-    req.onupgradeneeded=event=>{
-      const d=event.target.result;
-      if(!d.objectStoreNames.contains("music"))d.createObjectStore("music");
-      if(!d.objectStoreNames.contains("leaderboard"))d.createObjectStore("leaderboard",{keyPath:"name"});
-      if(!d.objectStoreNames.contains("users"))d.createObjectStore("users",{keyPath:"usernameKey"});
-      if(!d.objectStoreNames.contains("follows"))d.createObjectStore("follows",{keyPath:"id"});
-      if(!d.objectStoreNames.contains("blogs"))d.createObjectStore("blogs",{keyPath:"id"});
-    };
-    req.onsuccess=()=>{
-      db=req.result;
-      db.onversionchange=()=>{db.close();$("loginMessage").textContent="Circlisten was updated in another tab. Please reload this page.";};
-      const key=localStorage.getItem("circlistenLoggedInUser");
-      if(!key){
-        loginScreen.classList.remove("hidden");
+    db=await openDatabase();
+    const key=localStorage.getItem("circlistenLoggedInUser");
+    if(key){
+      const tx=db.transaction("users","readonly");
+      const req=tx.objectStore("users").get(key);
+      const user=await requestResult(req);
+      if(user && user.picture instanceof Blob){
+        await enterUser(user);
         return;
       }
-      const tx=db.transaction("users","readonly");
-      const getUser=tx.objectStore("users").get(key);
-      getUser.onsuccess=()=>{
-        const user=getUser.result;
-        if(user && user.picture instanceof Blob && user.picture.size>0){
-          enterUser(user);
-        }else{
-          if(user)$("usernameInput").value=user.username;
-          loginScreen.classList.remove("hidden");
-          $("loginMessage").textContent=user
-            ?"This saved account needs a profile picture. Choose one to continue."
-            :"Your saved account could not be found. Please log in again.";
-          if(!user)localStorage.removeItem("circlistenLoggedInUser");
-        }
-      };
-      getUser.onerror=()=>{
-        loginScreen.classList.remove("hidden");
-        $("loginMessage").textContent="Could not load your saved account.";
-      };
-    };
-    req.onerror=()=>{
-      loginScreen.classList.remove("hidden");
-      $("loginMessage").textContent="Could not open Circlisten storage. Check browser storage permissions and reload.";
-    };
-    req.onblocked=()=>{
-      loginScreen.classList.remove("hidden");
-      $("loginMessage").textContent="Close other Circlisten tabs, then reload.";
-    };
-  }catch(error){
+      if(user){
+        $("usernameInput").value=user.username;
+        $("loginMessage").textContent="Please choose a profile picture to finish setting up your account.";
+      }else{
+        localStorage.removeItem("circlistenLoggedInUser");
+      }
+    }
     loginScreen.classList.remove("hidden");
-    $("loginMessage").textContent="Your browser could not start local storage.";
+  }catch(err){
+    loginScreen.classList.remove("hidden");
+    $("loginMessage").textContent="Circlisten storage could not start. Reload the page and try again.";
   }
 }
-
+$("uploadButton").addEventListener("click",()=>file.click());
 async function restoreLastMusic(){
   try{
     const tx=db.transaction("music","readonly");
@@ -436,4 +414,9 @@ function showLeaderboard(){
       const rank=document.createElement("span");rank.className="rank";rank.textContent="#"+(i+1);
       const name=document.createElement("span");name.className="track-name";name.textContent=track.name;
       const count=document.createElement("span");count.className="upload-count";count.textContent=track.count+(track.count===1?" upload":" uploads");
-      row.appen
+      row.append(rank,name,count);leaderboardList.append(row);
+    });
+  }).catch(()=>{leaderboardList.innerHTML='<p class="empty">Leaderboard unavailable.</p>';});
+}
+player.addEventListener("play",()=>character.classList.add("playing"));
+function stopBounce()
