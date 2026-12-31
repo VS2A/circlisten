@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,863 +6,417 @@
 <meta name="theme-color" content="#050505">
 <title>Circlisten - New Year 2027</title>
 <link rel="manifest" href="manifest.json">
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #050505;
-  color: white;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow-x: hidden;
-}
-
-.container {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  width: 100%;
-  max-width: 600px;
-  padding: 25px;
-}
-
-h1 {
-  font-size: 30px;
-  letter-spacing: 3px;
-}
-
-.event {
-  color: #00eaff;
-  font-size: 20px;
-  font-weight: bold;
-  text-shadow: 0 0 12px #00eaff;
-  animation: glow 1s infinite alternate;
-}
-
-@keyframes glow {
-  from { text-shadow: 0 0 5px #00eaff; }
-  to { text-shadow: 0 0 22px #ed32d5; }
-}
-
-/* LOGIN */
-.login-box {
-  max-width: 390px;
-  margin: 25px auto;
-  padding: 22px;
-  background: #101010;
-  border: 2px solid #ed32d5;
-  border-radius: 18px;
-  box-shadow: 0 0 18px #ed32d533;
-}
-
-.login-box h2 {
-  color: #00eaff;
-  margin-top: 0;
-}
-
-.login-box p {
-  color: #aaa;
-  font-size: 13px;
-}
-
-.login-box input[type="text"] {
-  width: 100%;
-  padding: 13px;
-  margin: 12px 0;
-  border: 2px solid #00eaff;
-  border-radius: 10px;
-  background: #050505;
-  color: white;
-  font-size: 16px;
-}
-
-.login-box input[type="file"] {
-  display: none;
-}
-
-.profile-upload {
-  display: inline-block;
-  padding: 11px 17px;
-  background: #202020;
-  color: #00eaff;
-  border: 1px solid #00eaff;
-  border-radius: 20px;
-  cursor: pointer;
-  margin: 8px;
-}
-
-.login-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 25px;
-  background: #ed32d5;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.login-button:hover {
-  background: #ff55e7;
-}
-
-#loginMessage {
-  color: #ff77e8;
-  min-height: 18px;
-}
-
-#loginScreen { display: none; }
-#mainApp { display: none; }
-
-.user-profile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  margin: 20px auto;
-  padding: 12px;
-  max-width: 330px;
-  background: #111;
-  border: 1px solid #00eaff;
-  border-radius: 18px;
-}
-
-.user-avatar {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ed32d5;
-  background: #222;
-}
-
-.user-details {
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.user-name {
-  color: white;
-  font-weight: bold;
-  font-size: 16px;
-}
-
-.user-number {
-  color: #00eaff;
-  font-size: 14px;
-  margin-top: 5px;
-}
-
-/* MUSIC CHARACTER */
-.character {
-  position: relative;
-  width: 130px;
-  height: 130px;
-  margin: 55px auto 35px;
-  background: #ed32d5;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 0 25px #ed32d5;
-}
-
-.face {
-  color: black;
-  font-size: 32px;
-  font-weight: bold;
-  margin-top: 10px;
-}
-
-.character.playing .face {
-  animation: bounce 0.35s infinite alternate ease-in-out;
-}
-
-@keyframes bounce {
-  from { transform: translateY(-3px) scale(1); }
-  to { transform: translateY(9px) scale(1.12); }
-}
-
-.headphones {
-  position: absolute;
-  width: 105px;
-  height: 75px;
-  top: -27px;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 10px solid #00eaff;
-  border-bottom: none;
-  border-radius: 70px 70px 0 0;
-}
-
-.headphones::before,
-.headphones::after {
-  content: "";
-  position: absolute;
-  width: 19px;
-  height: 40px;
-  background: #00eaff;
-  border-radius: 10px;
-  top: 35px;
-}
-
-.headphones::before { left: -13px; }
-.headphones::after { right: -13px; }
-
-.upload {
-  background: #ed32d5;
-  color: white;
-  padding: 15px 30px;
-  border: none;
-  border-radius: 30px;
-  font-size: 17px;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-.upload:hover { background: #ff55e7; }
-
-#file { display: none; }
-
-#filename {
-  color: #00eaff;
-  margin-top: 20px;
-  overflow-wrap: anywhere;
-}
-
-.setting {
-  margin: 22px auto;
-  color: #00eaff;
-}
-
-select {
-  background: #151515;
-  color: #00eaff;
-  border: 2px solid #00eaff;
-  border-radius: 12px;
-  padding: 10px 15px;
-  font-size: 15px;
-  margin-top: 9px;
-}
-
-audio { display: none; }
-
-/* LEADERBOARD */
-.leaderboard {
-  margin: 30px auto;
-  padding: 20px;
-  background: #101010;
-  border: 2px solid #00eaff;
-  border-radius: 18px;
-  text-align: left;
-  box-shadow: 0 0 15px #00eaff22;
-}
-
-.leaderboard h2 {
-  color: #00eaff;
-  font-size: 20px;
-  text-align: center;
-  margin: 0 0 8px;
-}
-
-.leaderboard-subtitle {
-  color: #999;
-  font-size: 12px;
-  text-align: center;
-  margin-bottom: 18px;
-}
-
-.leader-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 5px;
-  border-bottom: 1px solid #333;
-}
-
-.leader-row:last-child { border-bottom: none; }
-
-.rank {
-  color: #ed32d5;
-  font-weight: bold;
-  min-width: 28px;
-}
-
-.track-name {
-  flex: 1;
-  color: white;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-}
-
-.upload-count {
-  color: #00eaff;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.empty {
-  color: #888;
-  text-align: center;
-  font-size: 14px;
-  padding: 15px 0;
-}
-
-/* CONFETTI */
-.confetti {
-  position: fixed;
-  top: -20px;
-  z-index: 1;
-  width: 9px;
-  height: 15px;
-  pointer-events: none;
-  animation: fall linear infinite;
-}
-
-@keyframes fall {
-  to {
-    transform: translateY(110vh) rotate(720deg);
-  }
-}
-
-.sparkle {
-  position: fixed;
-  color: #00eaff;
-  pointer-events: none;
-  animation: sparkle 2s ease-in-out infinite alternate;
-}
-
-@keyframes sparkle {
-  from {
-    opacity: 0.2;
-    transform: scale(0.5);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.5);
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#050505;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden}
+.container{position:relative;z-index:2;text-align:center;width:100%;max-width:650px;padding:25px}
+h1{font-size:30px;letter-spacing:3px}
+.event{color:#00eaff;font-size:20px;font-weight:bold;text-shadow:0 0 12px #00eaff;animation:glow 1s infinite alternate}
+@keyframes glow{from{text-shadow:0 0 5px #00eaff}to{text-shadow:0 0 22px #ed32d5}}
+.panel{margin:22px auto;padding:18px;background:#101010;border:1px solid #00eaff;border-radius:18px;text-align:left;box-shadow:0 0 15px #00eaff18}
+.panel h2{color:#00eaff;font-size:19px;text-align:center;margin:0 0 15px}
+.muted{color:#999;font-size:13px}
+input[type=text],textarea{width:100%;padding:12px;margin:8px 0;background:#050505;color:#fff;border:1px solid #00eaff;border-radius:10px;font:inherit}
+textarea{min-height:75px;resize:vertical}
+button,.upload,.file-label{background:#ed32d5;color:#fff;padding:12px 19px;border:0;border-radius:25px;font-size:15px;cursor:pointer}
+button:hover,.upload:hover,.file-label:hover{background:#ff55e7}
+button.secondary{background:#171717;border:1px solid #00eaff;color:#00eaff}
+button:disabled{opacity:.5;cursor:not-allowed}
+#loginScreen{display:none}
+#mainApp{display:none}
+.file-label{display:inline-block;margin:8px 0}
+#profileInput{display:none}
+.profile-preview{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #ed32d5;background:#222;display:block;margin:12px auto}
+.login-box{text-align:center;max-width:410px;margin:25px auto;padding:22px;background:#101010;border:2px solid #ed32d5;border-radius:18px}
+.login-box h2{color:#00eaff;margin-top:0}
+#loginMessage{color:#ff77e8;min-height:18px;font-size:13px}
+.user-profile{display:flex;align-items:center;justify-content:center;gap:13px;margin:20px auto;padding:12px;max-width:360px;background:#111;border:1px solid #00eaff;border-radius:18px}
+.user-avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #ed32d5;background:#222}
+.user-details{text-align:left;overflow-wrap:anywhere}
+.user-name{font-weight:bold;font-size:16px}
+.user-number{color:#00eaff;font-size:14px;margin-top:5px}
+.character{position:relative;width:130px;height:130px;margin:55px auto 35px;background:#ed32d5;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 0 25px #ed32d5}
+.face{color:#000;font-size:32px;font-weight:bold;margin-top:10px}
+.character.playing .face{animation:bounce .35s infinite alternate ease-in-out}
+@keyframes bounce{from{transform:translateY(-3px) scale(1)}to{transform:translateY(9px) scale(1.12)}}
+.headphones{position:absolute;width:105px;height:75px;top:-27px;left:50%;transform:translateX(-50%);border:10px solid #00eaff;border-bottom:none;border-radius:70px 70px 0 0}
+.headphones:before,.headphones:after{content:"";position:absolute;width:19px;height:40px;background:#00eaff;border-radius:10px;top:35px}
+.headphones:before{left:-13px}.headphones:after{right:-13px}
+.upload{margin-top:15px}
+#file{display:none}
+#filename{color:#00eaff;margin-top:20px;overflow-wrap:anywhere}
+.setting{margin:22px auto;color:#00eaff}
+select{background:#151515;color:#00eaff;border:2px solid #00eaff;border-radius:12px;padding:10px 15px;font-size:15px;margin-top:9px}
+audio{display:none}
+.leaderboard{margin:30px auto;padding:20px;background:#101010;border:2px solid #00eaff;border-radius:18px;text-align:left;box-shadow:0 0 15px #00eaff22}
+.leaderboard h2{color:#00eaff;font-size:20px;text-align:center;margin:0 0 8px}
+.leaderboard-subtitle{color:#999;font-size:12px;text-align:center;margin-bottom:18px}
+.leader-row{display:flex;align-items:center;gap:10px;padding:12px 5px;border-bottom:1px solid #333}
+.rank{color:#ed32d5;font-weight:bold;min-width:28px}
+.track-name{flex:1;color:white;overflow-wrap:anywhere;font-size:14px}
+.upload-count{color:#00eaff;font-size:13px;white-space:nowrap}
+.empty{color:#888;text-align:center;font-size:14px;padding:15px 0}
+.social-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0}
+.social-nav button{padding:10px 14px}
+.social-section{display:none}
+.social-section.active{display:block}
+.user-card,.post-card{background:#151515;border:1px solid #333;border-radius:13px;padding:12px;margin:10px 0}
+.user-card{display:flex;align-items:center;gap:11px}
+.small-avatar{width:42px;height:42px;object-fit:cover;border-radius:50%;border:2px solid #ed32d5}
+.user-card-info{flex:1;min-width:0;text-align:left}
+.user-card-name{font-weight:bold;overflow-wrap:anywhere}
+.user-card-number{font-size:12px;color:#00eaff;margin-top:4px}
+.user-card-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.user-card-actions button{padding:8px 11px;font-size:12px}
+.post-head{display:flex;align-items:center;gap:10px;text-align:left}
+.post-body{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.post-meta{color:#888;font-size:11px;text-align:left}
+.comment{display:flex;gap:8px;text-align:left;margin:10px 0;padding-top:9px;border-top:1px solid #333}
+.comment img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.comment-content{font-size:13px;overflow-wrap:anywhere}
+.comment-content strong{color:#00eaff}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{flex:1;min-width:0}
+.comment-form button{padding:10px 13px}
+.sparkle{position:fixed;color:#00eaff;pointer-events:none;animation:sparkle 2s ease-in-out infinite alternate}
+@keyframes sparkle{from{opacity:.2;transform:scale(.5)}to{opacity:1;transform:scale(1.5)}}
+.confetti{position:fixed;top:-20px;z-index:1;width:9px;height:15px;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.notice{color:#999;font-size:12px;line-height:1.5;text-align:center}
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
   <h1>Circlisten</h1>
-
-  <div class="event">
-    🎆 HAPPY NEW YEAR 2027! 🎆
-  </div>
-
+  <div class="event">🎆 HAPPY NEW YEAR 2027! 🎆</div>
   <p>Welcome to a new year of music!</p>
 
-  <!-- LOGIN SCREEN -->
   <section class="login-box" id="loginScreen">
     <h2>👤 Circlisten Login</h2>
-    <p>Create your user or log in with an existing username.</p>
-
-    <input
-      type="text"
-      id="usernameInput"
-      maxlength="24"
-      placeholder="Enter username"
-      autocomplete="username"
-    >
-
-    <br>
-
-    <label class="profile-upload" for="profileInput">
-      📷 Choose Profile Picture
-    </label>
-
-    <input
-      type="file"
-      id="profileInput"
-      accept="image/*"
-    >
-
-    <p id="profileStatus">No profile picture selected</p>
-
-    <button class="login-button" id="loginButton">
-      Log In / Create User
-    </button>
-
+    <p class="muted">Create your account or log in with your username.</p>
+    <input type="text" id="usernameInput" maxlength="24" placeholder="Enter username" autocomplete="username">
+    <label class="file-label" for="profileInput">📷 Choose Profile Picture (Required)</label>
+    <input type="file" id="profileInput" accept="image/*">
+    <img id="profilePreview" class="profile-preview" alt="Profile picture preview" hidden>
+    <p class="muted" id="profileStatus">A profile picture is required for new accounts.</p>
+    <button id="loginButton">Log In / Create User</button>
     <p id="loginMessage" aria-live="polite"></p>
-    <p>Your assigned user number cannot be changed.</p>
+    <p class="notice">Your username and assigned user number are permanent. There is no logout button.</p>
   </section>
 
-  <!-- MAIN APP -->
   <main id="mainApp">
-
     <div class="user-profile">
-      <img
-        id="userAvatar"
-        class="user-avatar"
-        alt="Profile picture"
-      >
-
+      <img id="userAvatar" class="user-avatar" alt="Your profile picture">
       <div class="user-details">
         <div class="user-name" id="displayUsername"></div>
         <div class="user-number" id="displayUserNumber"></div>
       </div>
     </div>
 
-    <div class="character" id="character">
-      <div class="headphones"></div>
-      <div class="face">-_-</div>
+    <div class="social-nav">
+      <button class="secondary" data-section="musicSection">🎵 MUSIC</button>
+      <button class="secondary" data-section="usersSection">👥 USERS</button>
+      <button class="secondary" data-section="friendsSection">💜 FRIENDS</button>
+      <button class="secondary" data-section="blogsSection">💬 BLOGS</button>
     </div>
 
-    <button class="upload" onclick="file.click()">
-      Upload File
-    </button>
-
-    <input type="file" id="file"
-      accept="audio/*,video/mp4,.mp4">
-
-    <p id="filename">No music selected</p>
-
-    <div class="setting">
-      <label for="speed">MUSIC SPEED</label><br>
-      <select id="speed">
-        <option value="0.5">0.5× Slow</option>
-        <option value="0.75">0.75×</option>
-        <option value="1" selected>1× Normal</option>
-        <option value="1.25">1.25×</option>
-        <option value="1.5">1.5× Fast</option>
-        <option value="1.75">1.75×</option>
-        <option value="2">2× Very Fast</option>
-      </select>
-    </div>
-
-    <section class="leaderboard">
-      <h2>🏆 MOST UPLOADED AUDIOS</h2>
-      <div class="leaderboard-subtitle">
-        ALL-TIME UPLOAD RANKINGS
+    <section id="musicSection" class="social-section active">
+      <div class="character" id="character">
+        <div class="headphones"></div><div class="face">-_-</div>
       </div>
-      <div id="leaderboardList" aria-live="polite">
-        <p class="empty">Loading leaderboard...</p>
+      <button class="upload" id="uploadButton">Upload File</button>
+      <input type="file" id="file" accept="audio/*,video/mp4,.mp4">
+      <p id="filename">No music selected</p>
+      <div class="setting">
+        <label for="speed">MUSIC SPEED</label><br>
+        <select id="speed">
+          <option value="0.5">0.5× Slow</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1× Normal</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5× Fast</option>
+          <option value="1.75">1.75×</option>
+          <option value="2">2× Very Fast</option>
+        </select>
+      </div>
+      <section class="leaderboard">
+        <h2>🏆 MOST UPLOADED AUDIOS</h2>
+        <div class="leaderboard-subtitle">ALL-TIME UPLOAD RANKINGS</div>
+        <div id="leaderboardList" aria-live="polite"><p class="empty">Loading leaderboard...</p></div>
+      </section>
+      <p style="color:#ed32d5">✨ Cheers to 2027! ✨</p>
+      <audio id="player" controls></audio>
+    </section>
+
+    <section id="usersSection" class="social-section">
+      <div class="panel">
+        <h2>🔎 SEARCH USERS</h2>
+        <input type="text" id="userSearch" placeholder="Search username or #user number">
+        <div id="userResults"><p class="empty">Search for users.</p></div>
       </div>
     </section>
 
-    <p style="color:#ed32d5;">
-      ✨ Cheers to 2027! ✨
-    </p>
+    <section id="friendsSection" class="social-section">
+      <div class="panel">
+        <h2>💜 FRIENDS</h2>
+        <p class="muted" style="text-align:center">Friends are users who follow each other.</p>
+        <div id="friendsList"><p class="empty">No friends yet.</p></div>
+      </div>
+      <div class="panel">
+        <h2>✨ SUGGESTED FRIENDS</h2>
+        <p class="muted" style="text-align:center">Suggestions are selected from users on this device.</p>
+        <div id="suggestedList"></div>
+      </div>
+    </section>
 
-    <audio id="player" controls></audio>
-
+    <section id="blogsSection" class="social-section">
+      <div class="panel">
+        <h2>✍️ CREATE A BLOG POST</h2>
+        <textarea id="blogText" maxlength="1000" placeholder="What would you like to share?"></textarea>
+        <button id="publishPost">Publish Post</button>
+      </div>
+      <div class="panel">
+        <h2>💬 BLOGS & DISCUSSIONS</h2>
+        <div id="blogFeed"><p class="empty">No blog posts yet. Start the conversation!</p></div>
+      </div>
+    </section>
   </main>
+  <p class="notice">Circlisten local edition: social profiles, follows and blog comments are stored in this browser and are not shared across devices.</p>
 </div>
 
 <script>
-const file = document.getElementById("file");
-const player = document.getElementById("player");
-const filename = document.getElementById("filename");
-const character = document.getElementById("character");
-const speed = document.getElementById("speed");
-const leaderboardList =
-  document.getElementById("leaderboardList");
+const $ = id => document.getElementById(id);
+const file = $("file"), player = $("player"), filename = $("filename");
+const character = $("character"), speed = $("speed");
+const leaderboardList = $("leaderboardList");
+const loginScreen = $("loginScreen"), mainApp = $("mainApp");
+const usernameInput = $("usernameInput"), profileInput = $("profileInput");
+const profilePreview = $("profilePreview"), profileStatus = $("profileStatus");
+const loginButton = $("loginButton"), loginMessage = $("loginMessage");
 
-const loginScreen = document.getElementById("loginScreen");
-const mainApp = document.getElementById("mainApp");
-const usernameInput = document.getElementById("usernameInput");
-const profileInput = document.getElementById("profileInput");
-const profileStatus = document.getElementById("profileStatus");
-const loginButton = document.getElementById("loginButton");
-const loginMessage = document.getElementById("loginMessage");
+let db, currentUser = null, currentURL = null, selectedProfile = null;
+let avatarURL = null;
 
-let currentURL = null;
-let db;
-let selectedProfile = null;
-
-// Open database version 3.
-// Existing music and leaderboard data are preserved.
-const databaseRequest = indexedDB.open("CirclistenDB", 3);
-
-databaseRequest.onupgradeneeded = function(event) {
+const request = indexedDB.open("CirclistenDB", 4);
+request.onupgradeneeded = event => {
   const database = event.target.result;
-
-  if (!database.objectStoreNames.contains("music")) {
-    database.createObjectStore("music");
-  }
-
-  if (!database.objectStoreNames.contains("leaderboard")) {
-    database.createObjectStore("leaderboard", {
-      keyPath: "name"
-    });
-  }
-
-  if (!database.objectStoreNames.contains("users")) {
-    database.createObjectStore("users", {
-      keyPath: "usernameKey"
-    });
-  }
+  if (!database.objectStoreNames.contains("music")) database.createObjectStore("music");
+  if (!database.objectStoreNames.contains("leaderboard")) database.createObjectStore("leaderboard", {keyPath:"name"});
+  if (!database.objectStoreNames.contains("users")) database.createObjectStore("users", {keyPath:"usernameKey"});
+  if (!database.objectStoreNames.contains("posts")) database.createObjectStore("posts", {keyPath:"id"});
 };
-
-databaseRequest.onsuccess = function(event) {
+request.onsuccess = event => {
   db = event.target.result;
-
-  // Restore permanent login session
-  const savedUsername = localStorage.getItem(
-    "circlistenLoggedInUser"
-  );
-
-  if (savedUsername) {
-    restoreUser(savedUsername);
-  } else {
-    loginScreen.style.display = "block";
-  }
+  db.onversionchange = () => db.close();
+  const saved = localStorage.getItem("circlistenLoggedInUser");
+  if (saved) restoreUser(saved);
+  else loginScreen.style.display = "block";
 };
-
-databaseRequest.onerror = function() {
+request.onerror = () => {
   loginScreen.style.display = "block";
-  loginMessage.textContent =
-    "Could not open local database.";
+  loginMessage.textContent = "Could not open local database.";
 };
 
-// Profile picture selection
-profileInput.addEventListener("change", function() {
-  const selected = this.files[0];
-
-  if (!selected) return;
-
-  if (!selected.type.startsWith("image/")) {
-    profileStatus.textContent = "Please select an image.";
-    selectedProfile = null;
+profileInput.addEventListener("change", () => {
+  const selected = profileInput.files[0];
+  selectedProfile = null;
+  if (!selected) {
+    profilePreview.hidden = true;
+    profileStatus.textContent = "A profile picture is required for new accounts.";
     return;
   }
-
+  if (!selected.type.startsWith("image/")) {
+    profileStatus.textContent = "Please choose a valid image.";
+    profileInput.value = "";
+    return;
+  }
+  if (selected.size > 5 * 1024 * 1024) {
+    profileStatus.textContent = "Please choose an image smaller than 5 MB.";
+    profileInput.value = "";
+    return;
+  }
   selectedProfile = selected;
+  if (profilePreview.src) URL.revokeObjectURL(profilePreview.src);
+  profilePreview.src = URL.createObjectURL(selected);
+  profilePreview.hidden = false;
   profileStatus.textContent = selected.name;
 });
 
-// Restore an existing account
-function restoreUser(usernameKey) {
-  const transaction = db.transaction("users", "readonly");
-  const request = transaction.objectStore("users").get(usernameKey);
-
-  request.onsuccess = function() {
-    if (request.result) {
-      showUser(request.result);
-    } else {
+function restoreUser(key) {
+  const tx = db.transaction("users","readonly");
+  const get = tx.objectStore("users").get(key);
+  get.onsuccess = () => {
+    if (get.result) showUser(get.result);
+    else {
       localStorage.removeItem("circlistenLoggedInUser");
       loginScreen.style.display = "block";
     }
   };
-
-  request.onerror = function() {
-    loginScreen.style.display = "block";
-    loginMessage.textContent = "Could not load user.";
-  };
 }
 
-// Create a new user or log in to an existing user
-loginButton.addEventListener("click", function() {
-  if (!db) {
-    loginMessage.textContent = "Database is still loading.";
-    return;
-  }
-
+loginButton.addEventListener("click", () => {
+  if (!db) return loginMessage.textContent = "Database is still loading.";
   const username = usernameInput.value.trim();
-
-  if (!username) {
-    loginMessage.textContent = "Please enter a username.";
-    return;
-  }
-
-  if (username.length > 24) {
-    loginMessage.textContent = "Username is too long.";
-    return;
-  }
-
-  const usernameKey = username.toLowerCase();
-
+  if (!username) return loginMessage.textContent = "Enter your username.";
+  if (username.length > 24) return loginMessage.textContent = "Username is too long.";
+  const key = username.toLowerCase();
   loginButton.disabled = true;
-  loginMessage.textContent = "Checking account...";
+  loginMessage.textContent = "Checking account…";
 
-  const transaction = db.transaction("users", "readwrite");
-  const users = transaction.objectStore("users");
-  const existingRequest = users.get(usernameKey);
+  const tx = db.transaction("users","readwrite");
+  const store = tx.objectStore("users");
+  const get = store.get(key);
+  let account = null, failure = "";
 
-  let account = null;
-  let errorMessage = "";
-
-  existingRequest.onsuccess = function() {
-    if (existingRequest.result) {
-      // Existing account: log in without changing its profile.
-      account = existingRequest.result;
+  get.onsuccess = () => {
+    if (get.result) {
+      account = get.result;
+      // Existing accounts keep their original mandatory profile picture.
       return;
     }
-
-    // New account: assign next permanent number.
-    const allRequest = users.getAll();
-
-    allRequest.onsuccess = function() {
-      const allUsers = allRequest.result;
-
-      const highestNumber = allUsers.reduce(
-        (max, user) => Math.max(max, user.number || 0),
-        0
-      );
-
+    if (!selectedProfile) {
+      failure = "A profile picture is required to create an account.";
+      tx.abort();
+      return;
+    }
+    const all = store.getAll();
+    all.onsuccess = () => {
+      const highest = all.result.reduce((max,u)=>Math.max(max,u.number||0),0);
       account = {
-        usernameKey: usernameKey,
-        username: username,
-        number: highestNumber + 1,
-        picture: selectedProfile || null,
-        createdAt: Date.now()
+        usernameKey:key,
+        username:username,
+        number:highest+1,
+        picture:selectedProfile,
+        createdAt:Date.now()
       };
-
-      users.add(account);
+      store.add(account);
     };
-
-    allRequest.onerror = function() {
-      errorMessage = "Could not create account.";
-      transaction.abort();
-    };
+    all.onerror = () => { failure = "Could not read user accounts."; tx.abort(); };
   };
-
-  transaction.oncomplete = function() {
+  get.onerror = () => { failure = "Could not check account."; tx.abort(); };
+  tx.oncomplete = () => {
     loginButton.disabled = false;
-
     if (account) {
-      localStorage.setItem(
-        "circlistenLoggedInUser",
-        account.usernameKey
-      );
-
+      localStorage.setItem("circlistenLoggedInUser",account.usernameKey);
       showUser(account);
     }
   };
-
-  transaction.onerror = function() {
+  tx.onerror = tx.onabort = () => {
     loginButton.disabled = false;
-    loginMessage.textContent =
-      errorMessage || "Login failed. Please try again.";
-  };
-
-  transaction.onabort = function() {
-    loginButton.disabled = false;
-    loginMessage.textContent =
-      errorMessage || "Account creation failed.";
+    loginMessage.textContent = failure || "Login failed. Please try again.";
   };
 });
 
-// Display logged-in user
 function showUser(user) {
+  currentUser = user;
   loginScreen.style.display = "none";
   mainApp.style.display = "block";
-
-  document.getElementById("displayUsername").textContent =
-    user.username;
-
-  document.getElementById("displayUserNumber").textContent =
-    "User #" + user.number;
-
-  const avatar = document.getElementById("userAvatar");
-
-  if (user.picture) {
-    avatar.src = URL.createObjectURL(user.picture);
-  } else {
-    const initials = user.username
-      .charAt(0).toUpperCase();
-
-    avatar.src =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">' +
-        '<rect width="100%" height="100%" fill="#ed32d5"/>' +
-        '<text x="50%" y="55%" font-size="48" text-anchor="middle" fill="black">' +
-        initials +
-        '</text></svg>'
-      );
-  }
-
+  $("displayUsername").textContent = user.username;
+  $("displayUserNumber").textContent = "User #" + user.number;
+  setAvatar($("userAvatar"),user.picture);
   showLeaderboard();
   restoreLastMusic();
+  refreshSocial();
+}
+function setAvatar(img,blob) {
+  if (img.dataset.objectUrl) URL.revokeObjectURL(img.dataset.objectUrl);
+  const url = URL.createObjectURL(blob);
+  img.src = url;
+  img.dataset.objectUrl = url;
 }
 
-// Restore previously uploaded music
-function restoreLastMusic() {
-  const transaction = db.transaction("music", "readonly");
-  const request = transaction.objectStore("music").get("lastTrack");
-
-  request.onsuccess = function() {
-    if (request.result) {
-      loadMusic(request.result.blob);
-      filename.textContent =
-        "Offline music: " + request.result.name;
-    }
-  };
-}
-
-// Load selected audio
-function loadMusic(blob) {
-  if (currentURL) URL.revokeObjectURL(currentURL);
-
-  currentURL = URL.createObjectURL(blob);
-  player.src = currentURL;
-  player.playbackRate = Number(speed.value);
-}
-
-// Upload audio and increase leaderboard count
-file.addEventListener("change", function() {
-  const selectedFile = this.files[0];
-  if (!selectedFile || !db) return;
-
-  const transaction = db.transaction(
-    ["music", "leaderboard"], "readwrite"
-  );
-
-  const musicStore = transaction.objectStore("music");
-  const leaderboardStore =
-    transaction.objectStore("leaderboard");
-
-  musicStore.put({
-    name: selectedFile.name,
-    blob: selectedFile
-  }, "lastTrack");
-
-  const getRequest =
-    leaderboardStore.get(selectedFile.name);
-
-  getRequest.onsuccess = function() {
-    const existing = getRequest.result;
-
-    leaderboardStore.put({
-      name: selectedFile.name,
-      count: existing ? existing.count + 1 : 1
-    });
-  };
-
-  transaction.oncomplete = function() {
-    loadMusic(selectedFile);
-    filename.textContent =
-      "Saved offline: " + selectedFile.name;
-
-    showLeaderboard();
-
-    player.play().catch(() => {
-      player.style.display = "block";
-      filename.textContent += " — Press play to start.";
-    });
-  };
-
-  transaction.onerror = function() {
-    filename.textContent =
-      "Could not save upload or update leaderboard.";
-  };
+document.querySelectorAll(".social-nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".social-section").forEach(s=>s.classList.remove("active"));
+    $(button.dataset.section).classList.add("active");
+    if (button.dataset.section !== "musicSection") refreshSocial();
+  });
 });
 
-// Display all-time top 10
-function showLeaderboard() {
-  if (!db) return;
-
-  const transaction = db.transaction(
-    "leaderboard", "readonly"
-  );
-
-  const request = transaction
-    .objectStore("leaderboard")
-    .getAll();
-
-  request.onsuccess = function() {
-    const tracks = request.result
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 10);
-
-    leaderboardList.replaceChildren();
-
-    if (tracks.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty";
-      empty.textContent = "No uploads yet. Upload your first audio!";
-      leaderboardList.appendChild(empty);
-      return;
-    }
-
-    tracks.forEach((track, index) => {
-      const row = document.createElement("div");
-      row.className = "leader-row";
-
-      const rank = document.createElement("span");
-      rank.className = "rank";
-      rank.textContent = "#" + (index + 1);
-
-      const name = document.createElement("span");
-      name.className = "track-name";
-      name.textContent = track.name;
-
-      const count = document.createElement("span");
-      count.className = "upload-count";
-      count.textContent =
-        track.count + (track.count === 1 ? " upload" : " uploads");
-
-      row.append(rank, name, count);
-      leaderboardList.appendChild(row);
-    });
-  };
+function getUsers(callback) {
+  const tx = db.transaction("users","readonly");
+  const req = tx.objectStore("users").getAll();
+  req.onsuccess = () => callback(req.result);
 }
-
-// Bouncing face
-player.addEventListener("play", () => {
-  character.classList.add("playing");
-});
-
-function stopBounce() {
-  character.classList.remove("playing");
+function getFollows(callback) {
+  try { callback(JSON.parse(localStorage.getItem("circlistenFollows")||"[]")); }
+  catch { callback([]); }
 }
-
-player.addEventListener("pause", stopBounce);
-player.addEventListener("ended", stopBounce);
-
-// Music speed
-speed.addEventListener("change", function() {
-  player.playbackRate = Number(this.value);
-});
-
-// New Year confetti
-const colors = ["#ed32d5", "#00eaff", "#ffffff", "#ffdd00"];
-
-for (let i = 0; i < 45; i++) {
-  const piece = document.createElement("div");
-  piece.className = "confetti";
-  piece.style.left = Math.random() * 100 + "vw";
-  piece.style.background =
-    colors[Math.floor(Math.random() * colors.length)];
-  piece.style.animationDuration =
-    (3 + Math.random() * 5) + "s";
-  piece.style.animationDelay =
-    (-Math.random() * 8) + "s";
-  document.body.appendChild(piece);
+function saveFollows(items) {
+  localStorage.setItem("circlistenFollows",JSON.stringify(items));
 }
-
-// Sparkles
-for (let i = 0; i < 18; i++) {
-  const star = document.createElement("div");
-  star.className = "sparkle";
-  star.textContent = "✦";
-  star.style.left = Math.random() * 100 + "vw";
-  star.style.top = Math.random() * 100 + "vh";
-  star.style.animationDelay = Math.random() * 2 + "s";
-  document.body.appendChild(star);
+function isFollowing(items,target) {
+  return items.some(f=>f.from===currentUser.usernameKey && f.to===target);
 }
-
-// Offline app
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.log(error));
+function mutual(items,target) {
+  return isFollowing(items,target) && items.some(f=>f.from===target && f.to===currentUser.usernameKey);
+}
+function followUser(target) {
+  getFollows(items=>{
+    const index=items.findIndex(f=>f.from===currentUser.usernameKey && f.to===target);
+    if(index>=0) items.splice(index,1);
+    else if(target!==currentUser.usernameKey) items.push({from:currentUser.usernameKey,to:target});
+    saveFollows(items);
+    refreshSocial();
   });
 }
-</script>
+function userCard(user,items) {
+  const card=document.createElement("div"); card.className="user-card";
+  const img=document.createElement("img"); img.className="small-avatar"; img.alt="";
+  setAvatar(img,user.picture);
+  const info=document.createElement("div"); info.className="user-card-info";
+  const name=document.createElement("div"); name.className="user-card-name"; name.textContent=user.username;
+  const number=document.createElement("div"); number.className="user-card-number"; number.textContent="#"+user.number+(mutual(items,user.usernameKey)?" · FRIEND":"");
+  info.append(name,number);
+  const actions=document.createElement("div"); actions.className="user-card-actions";
+  const btn=document.createElement("button"); btn.className="secondary";
+  btn.textContent=isFollowing(items,user.usernameKey)?"Following":"Follow";
+  btn.addEventListener("click",()=>followUser(user.usernameKey));
+  actions.append(btn); card.append(img,info,actions); return card;
+}
+function refreshSocial() {
+  if(!db||!currentUser)return;
+  getUsers(users=>{
+    getFollows(items=>{
+      const others=users.filter(u=>u.usernameKey!==currentUser.usernameKey);
+      const search=$("userSearch").value.trim().toLowerCase();
+      const matches=others.filter(u=>u.username.toLowerCase().includes(search)||("#"+u.number).includes(search)||String(u.number)===search.replace(/^#/,""));
+      $("userResults").replaceChildren();
+      if(!search) $("userResults").innerHTML='<p class="empty">Search for users by username or #number.</p>';
+      else if(!matches.length) $("userResults").innerHTML='<p class="empty">No users found on this device.</p>';
+      else matches.forEach(u=>$("userResults").appendChild(userCard(u,items)));
 
-</body>
-</html>
+      const friends=others.filter(u=>mutual(items,u.usernameKey));
+      $("friendsList").replaceChildren();
+      if(!friends.length) $("friendsList").innerHTML='<p class="empty">No friends yet. Follow someone who follows you back!</p>';
+      else friends.forEach(u=>$("friendsList").appendChild(userCard(u,items)));
+
+      const suggestions=others.filter(u=>!isFollowing(items,u.usernameKey)).slice(0,5);
+      $("suggestedList").replaceChildren();
+      if(!suggestions.length) $("suggestedList").innerHTML='<p class="empty">No suggestions available yet.</p>';
+      else suggestions.forEach(u=>$("suggestedList").appendChild(userCard(u,items)));
+    });
+  });
+}
+$("userSearch").addEventListener("input",refreshSocial);
+
+$("publishPost").addEventListener("click",()=>{
+  const body=$("blogText").value.trim();
+  if(!body)return;
+  const tx=db.transaction("posts","readwrite");
+  tx.objectStore("posts").add({
+    id:Date.now().toString()+"-"+Math.random().toString(36).slice(2),
+    author:currentUser.usernameKey,
+    body,
+    createdAt:Date.now(),
+    comments:[]
+  });
+  tx.oncomplete=()=>{$("blogText").value="";renderBlogs();};
+});
+function renderBlogs() {
+  const tx=db.transaction(["posts","users"],"readonly");
+  const postsReq=tx.objectStore("posts").getAll();
+  const usersReq=tx.objectStore("users").getAll();
+  tx.oncomplete=()=>{
+    const users=usersReq.result;
+    const posts=postsReq.resul
