@@ -5,11 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Circlisten</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -57,12 +54,8 @@ h1 {
 }
 
 @keyframes bounce {
-  from {
-    transform: translateY(-3px) scale(1);
-  }
-  to {
-    transform: translateY(9px) scale(1.12);
-  }
+  from { transform: translateY(-3px) scale(1); }
+  to { transform: translateY(9px) scale(1.12); }
 }
 
 .headphones {
@@ -88,13 +81,8 @@ h1 {
   top: 35px;
 }
 
-.headphones::before {
-  left: -13px;
-}
-
-.headphones::after {
-  right: -13px;
-}
+.headphones::before { left: -13px; }
+.headphones::after { right: -13px; }
 
 .upload {
   background: #ed32d5;
@@ -107,13 +95,9 @@ h1 {
   margin-top: 15px;
 }
 
-.upload:hover {
-  background: #ff55e7;
-}
+.upload:hover { background: #ff55e7; }
 
-#file {
-  display: none;
-}
+#file { display: none; }
 
 #filename {
   color: #00eaff;
@@ -121,9 +105,22 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-audio {
-  display: none;
+.speed-control {
+  margin: 25px auto;
+  color: #00eaff;
 }
+
+select {
+  background: #151515;
+  color: #00eaff;
+  border: 2px solid #00eaff;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+audio { display: none; }
 </style>
 </head>
 
@@ -147,6 +144,19 @@ audio {
 
   <p id="filename">No music selected</p>
 
+  <div class="speed-control">
+    <label for="speed">MUSIC SPEED</label><br>
+    <select id="speed">
+      <option value="0.5">0.5× Slow</option>
+      <option value="0.75">0.75× Slower</option>
+      <option value="1" selected>1× Normal</option>
+      <option value="1.25">1.25× Faster</option>
+      <option value="1.5">1.5× Fast</option>
+      <option value="1.75">1.75×Very Faster</option>
+      <option value="2">2× Very Fast</option>
+    </select>
+  </div>
+
   <audio id="player" controls></audio>
 
 </div>
@@ -156,6 +166,7 @@ const file = document.getElementById("file");
 const player = document.getElementById("player");
 const filename = document.getElementById("filename");
 const character = document.getElementById("character");
+const speed = document.getElementById("speed");
 
 let currentURL = null;
 
@@ -171,24 +182,25 @@ player.addEventListener("play", startBounce);
 player.addEventListener("pause", stopBounce);
 player.addEventListener("ended", stopBounce);
 
+speed.addEventListener("change", function() {
+  player.playbackRate = Number(this.value);
+});
+
 file.addEventListener("change", function() {
   const selectedFile = this.files[0];
-
   if (!selectedFile) return;
 
-  if (currentURL) {
-    URL.revokeObjectURL(currentURL);
-  }
+  if (currentURL) URL.revokeObjectURL(currentURL);
 
   currentURL = URL.createObjectURL(selectedFile);
   player.src = currentURL;
+  player.playbackRate = Number(speed.value);
 
   filename.textContent = "Selected: " + selectedFile.name;
 
   player.play().catch(() => {
     filename.textContent =
-      "Selected: " + selectedFile.name +
-      " — Press play to start.";
+      "Selected: " + selectedFile.name + " — Press play to start.";
     player.style.display = "block";
   });
 });
