@@ -50,6 +50,118 @@ h1 {
   to { text-shadow: 0 0 22px #ed32d5; }
 }
 
+/* LOGIN */
+.login-box {
+  max-width: 390px;
+  margin: 25px auto;
+  padding: 22px;
+  background: #101010;
+  border: 2px solid #ed32d5;
+  border-radius: 18px;
+  box-shadow: 0 0 18px #ed32d533;
+}
+
+.login-box h2 {
+  color: #00eaff;
+  margin-top: 0;
+}
+
+.login-box p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+.login-box input[type="text"] {
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  border: 2px solid #00eaff;
+  border-radius: 10px;
+  background: #050505;
+  color: white;
+  font-size: 16px;
+}
+
+.login-box input[type="file"] {
+  display: none;
+}
+
+.profile-upload {
+  display: inline-block;
+  padding: 11px 17px;
+  background: #202020;
+  color: #00eaff;
+  border: 1px solid #00eaff;
+  border-radius: 20px;
+  cursor: pointer;
+  margin: 8px;
+}
+
+.login-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 25px;
+  background: #ed32d5;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background: #ff55e7;
+}
+
+#loginMessage {
+  color: #ff77e8;
+  min-height: 18px;
+}
+
+#loginScreen { display: none; }
+#mainApp { display: none; }
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin: 20px auto;
+  padding: 12px;
+  max-width: 330px;
+  background: #111;
+  border: 1px solid #00eaff;
+  border-radius: 18px;
+}
+
+.user-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ed32d5;
+  background: #222;
+}
+
+.user-details {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.user-name {
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.user-number {
+  color: #00eaff;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+/* MUSIC CHARACTER */
 .character {
   position: relative;
   width: 130px;
@@ -143,7 +255,7 @@ select {
 
 audio { display: none; }
 
-/* Leaderboard */
+/* LEADERBOARD */
 .leaderboard {
   margin: 30px auto;
   padding: 20px;
@@ -176,9 +288,7 @@ audio { display: none; }
   border-bottom: 1px solid #333;
 }
 
-.leader-row:last-child {
-  border-bottom: none;
-}
+.leader-row:last-child { border-bottom: none; }
 
 .rank {
   color: #ed32d5;
@@ -206,7 +316,7 @@ audio { display: none; }
   padding: 15px 0;
 }
 
-/* Confetti */
+/* CONFETTI */
 .confetti {
   position: fixed;
   top: -20px;
@@ -255,49 +365,101 @@ audio { display: none; }
 
   <p>Welcome to a new year of music!</p>
 
-  <div class="character" id="character">
-    <div class="headphones"></div>
-    <div class="face">-_-</div>
-  </div>
+  <!-- LOGIN SCREEN -->
+  <section class="login-box" id="loginScreen">
+    <h2>👤 Circlisten Login</h2>
+    <p>Create your user or log in with an existing username.</p>
 
-  <button class="upload" onclick="file.click()">
-    Upload File
-  </button>
+    <input
+      type="text"
+      id="usernameInput"
+      maxlength="24"
+      placeholder="Enter username"
+      autocomplete="username"
+    >
 
-  <input type="file" id="file"
-    accept="audio/*,video/mp4,.mp4">
+    <br>
 
-  <p id="filename">No music selected</p>
+    <label class="profile-upload" for="profileInput">
+      📷 Choose Profile Picture
+    </label>
 
-  <div class="setting">
-    <label for="speed">MUSIC SPEED</label><br>
-    <select id="speed">
-      <option value="0.5">0.5× Slow</option>
-      <option value="0.75">0.75×</option>
-      <option value="1" selected>1× Normal</option>
-      <option value="1.25">1.25×</option>
-      <option value="1.5">1.5× Fast</option>
-      <option value="1.75">1.75×</option>
-      <option value="2">2× Very Fast</option>
-    </select>
-  </div>
+    <input
+      type="file"
+      id="profileInput"
+      accept="image/*"
+    >
 
-  <section class="leaderboard">
-    <h2>🏆 MOST UPLOADED AUDIOS</h2>
-    <div class="leaderboard-subtitle">
-      ALL-TIME UPLOAD RANKINGS
-    </div>
-    <div id="leaderboardList" aria-live="polite">
-      <p class="empty">Loading leaderboard...</p>
-    </div>
+    <p id="profileStatus">No profile picture selected</p>
+
+    <button class="login-button" id="loginButton">
+      Log In / Create User
+    </button>
+
+    <p id="loginMessage" aria-live="polite"></p>
+    <p>Your assigned user number cannot be changed.</p>
   </section>
 
-  <p style="color:#ed32d5;">
-    ✨ Cheers to 2027! ✨
-  </p>
+  <!-- MAIN APP -->
+  <main id="mainApp">
 
-  <audio id="player" controls></audio>
+    <div class="user-profile">
+      <img
+        id="userAvatar"
+        class="user-avatar"
+        alt="Profile picture"
+      >
 
+      <div class="user-details">
+        <div class="user-name" id="displayUsername"></div>
+        <div class="user-number" id="displayUserNumber"></div>
+      </div>
+    </div>
+
+    <div class="character" id="character">
+      <div class="headphones"></div>
+      <div class="face">-_-</div>
+    </div>
+
+    <button class="upload" onclick="file.click()">
+      Upload File
+    </button>
+
+    <input type="file" id="file"
+      accept="audio/*,video/mp4,.mp4">
+
+    <p id="filename">No music selected</p>
+
+    <div class="setting">
+      <label for="speed">MUSIC SPEED</label><br>
+      <select id="speed">
+        <option value="0.5">0.5× Slow</option>
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1× Normal</option>
+        <option value="1.25">1.25×</option>
+        <option value="1.5">1.5× Fast</option>
+        <option value="1.75">1.75×</option>
+        <option value="2">2× Very Fast</option>
+      </select>
+    </div>
+
+    <section class="leaderboard">
+      <h2>🏆 MOST UPLOADED AUDIOS</h2>
+      <div class="leaderboard-subtitle">
+        ALL-TIME UPLOAD RANKINGS
+      </div>
+      <div id="leaderboardList" aria-live="polite">
+        <p class="empty">Loading leaderboard...</p>
+      </div>
+    </section>
+
+    <p style="color:#ed32d5;">
+      ✨ Cheers to 2027! ✨
+    </p>
+
+    <audio id="player" controls></audio>
+
+  </main>
 </div>
 
 <script>
@@ -309,11 +471,21 @@ const speed = document.getElementById("speed");
 const leaderboardList =
   document.getElementById("leaderboardList");
 
+const loginScreen = document.getElementById("loginScreen");
+const mainApp = document.getElementById("mainApp");
+const usernameInput = document.getElementById("usernameInput");
+const profileInput = document.getElementById("profileInput");
+const profileStatus = document.getElementById("profileStatus");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
 let currentURL = null;
 let db;
+let selectedProfile = null;
 
-// Open permanent local database
-const databaseRequest = indexedDB.open("CirclistenDB", 2);
+// Open database version 3.
+// Existing music and leaderboard data are preserved.
+const databaseRequest = indexedDB.open("CirclistenDB", 3);
 
 databaseRequest.onupgradeneeded = function(event) {
   const database = event.target.result;
@@ -327,20 +499,196 @@ databaseRequest.onupgradeneeded = function(event) {
       keyPath: "name"
     });
   }
+
+  if (!database.objectStoreNames.contains("users")) {
+    database.createObjectStore("users", {
+      keyPath: "usernameKey"
+    });
+  }
 };
 
 databaseRequest.onsuccess = function(event) {
   db = event.target.result;
 
-  showLeaderboard();
-  restoreLastMusic();
+  // Restore permanent login session
+  const savedUsername = localStorage.getItem(
+    "circlistenLoggedInUser"
+  );
+
+  if (savedUsername) {
+    restoreUser(savedUsername);
+  } else {
+    loginScreen.style.display = "block";
+  }
 };
 
 databaseRequest.onerror = function() {
-  leaderboardList.innerHTML =
-    '<p class="empty">Could not open local database.</p>';
-  filename.textContent = "Local storage is unavailable.";
+  loginScreen.style.display = "block";
+  loginMessage.textContent =
+    "Could not open local database.";
 };
+
+// Profile picture selection
+profileInput.addEventListener("change", function() {
+  const selected = this.files[0];
+
+  if (!selected) return;
+
+  if (!selected.type.startsWith("image/")) {
+    profileStatus.textContent = "Please select an image.";
+    selectedProfile = null;
+    return;
+  }
+
+  selectedProfile = selected;
+  profileStatus.textContent = selected.name;
+});
+
+// Restore an existing account
+function restoreUser(usernameKey) {
+  const transaction = db.transaction("users", "readonly");
+  const request = transaction.objectStore("users").get(usernameKey);
+
+  request.onsuccess = function() {
+    if (request.result) {
+      showUser(request.result);
+    } else {
+      localStorage.removeItem("circlistenLoggedInUser");
+      loginScreen.style.display = "block";
+    }
+  };
+
+  request.onerror = function() {
+    loginScreen.style.display = "block";
+    loginMessage.textContent = "Could not load user.";
+  };
+}
+
+// Create a new user or log in to an existing user
+loginButton.addEventListener("click", function() {
+  if (!db) {
+    loginMessage.textContent = "Database is still loading.";
+    return;
+  }
+
+  const username = usernameInput.value.trim();
+
+  if (!username) {
+    loginMessage.textContent = "Please enter a username.";
+    return;
+  }
+
+  if (username.length > 24) {
+    loginMessage.textContent = "Username is too long.";
+    return;
+  }
+
+  const usernameKey = username.toLowerCase();
+
+  loginButton.disabled = true;
+  loginMessage.textContent = "Checking account...";
+
+  const transaction = db.transaction("users", "readwrite");
+  const users = transaction.objectStore("users");
+  const existingRequest = users.get(usernameKey);
+
+  let account = null;
+  let errorMessage = "";
+
+  existingRequest.onsuccess = function() {
+    if (existingRequest.result) {
+      // Existing account: log in without changing its profile.
+      account = existingRequest.result;
+      return;
+    }
+
+    // New account: assign next permanent number.
+    const allRequest = users.getAll();
+
+    allRequest.onsuccess = function() {
+      const allUsers = allRequest.result;
+
+      const highestNumber = allUsers.reduce(
+        (max, user) => Math.max(max, user.number || 0),
+        0
+      );
+
+      account = {
+        usernameKey: usernameKey,
+        username: username,
+        number: highestNumber + 1,
+        picture: selectedProfile || null,
+        createdAt: Date.now()
+      };
+
+      users.add(account);
+    };
+
+    allRequest.onerror = function() {
+      errorMessage = "Could not create account.";
+      transaction.abort();
+    };
+  };
+
+  transaction.oncomplete = function() {
+    loginButton.disabled = false;
+
+    if (account) {
+      localStorage.setItem(
+        "circlistenLoggedInUser",
+        account.usernameKey
+      );
+
+      showUser(account);
+    }
+  };
+
+  transaction.onerror = function() {
+    loginButton.disabled = false;
+    loginMessage.textContent =
+      errorMessage || "Login failed. Please try again.";
+  };
+
+  transaction.onabort = function() {
+    loginButton.disabled = false;
+    loginMessage.textContent =
+      errorMessage || "Account creation failed.";
+  };
+});
+
+// Display logged-in user
+function showUser(user) {
+  loginScreen.style.display = "none";
+  mainApp.style.display = "block";
+
+  document.getElementById("displayUsername").textContent =
+    user.username;
+
+  document.getElementById("displayUserNumber").textContent =
+    "User #" + user.number;
+
+  const avatar = document.getElementById("userAvatar");
+
+  if (user.picture) {
+    avatar.src = URL.createObjectURL(user.picture);
+  } else {
+    const initials = user.username
+      .charAt(0).toUpperCase();
+
+    avatar.src =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">' +
+        '<rect width="100%" height="100%" fill="#ed32d5"/>' +
+        '<text x="50%" y="55%" font-size="48" text-anchor="middle" fill="black">' +
+        initials +
+        '</text></svg>'
+      );
+  }
+
+  showLeaderboard();
+  restoreLastMusic();
+}
 
 // Restore previously uploaded music
 function restoreLastMusic() {
