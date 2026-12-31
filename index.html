@@ -4,7 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
 <title>Circlisten</title>
+<link rel="manifest" href="manifest.json">
+
 <style>
 * { box-sizing: border-box; }
 
@@ -26,7 +29,7 @@ body {
 }
 
 h1 {
-  font-size: 28px;
+  font-size: 30px;
   letter-spacing: 3px;
 }
 
@@ -105,8 +108,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.speed-control {
-  margin: 25px auto;
+.setting {
+  margin: 22px auto;
   color: #00eaff;
 }
 
@@ -115,9 +118,9 @@ select {
   color: #00eaff;
   border: 2px solid #00eaff;
   border-radius: 12px;
-  padding: 10px 18px;
-  font-size: 16px;
-  margin-top: 10px;
+  padding: 10px 15px;
+  font-size: 15px;
+  margin-top: 9px;
 }
 
 audio { display: none; }
@@ -134,8 +137,7 @@ audio { display: none; }
     <div class="face">-_-</div>
   </div>
 
-  <button class="upload"
-    onclick="document.getElementById('file').click()">
+  <button class="upload" onclick="file.click()">
     Upload File
   </button>
 
@@ -144,15 +146,15 @@ audio { display: none; }
 
   <p id="filename">No music selected</p>
 
-  <div class="speed-control">
+  <div class="setting">
     <label for="speed">MUSIC SPEED</label><br>
     <select id="speed">
       <option value="0.5">0.5× Slow</option>
-      <option value="0.75">0.75× Slower</option>
+      <option value="0.75">0.75×</option>
       <option value="1" selected>1× Normal</option>
-      <option value="1.25">1.25× Faster</option>
+      <option value="1.25">1.25×</option>
       <option value="1.5">1.5× Fast</option>
-      <option value="1.75">1.75×Very Faster</option>
+      <option value="1.75">1.75×</option>
       <option value="2">2× Very Fast</option>
     </select>
   </div>
@@ -170,15 +172,73 @@ const speed = document.getElementById("speed");
 
 let currentURL = null;
 
-function startBounce() {
-  character.classList.add("playing");
+const databaseRequest = indexedDB.open("CirclistenDB", 1);
+
+databaseRequest.onupgradeneeded = function(event) {
+  const db = event.target.result;
+  db.createObjectStore("music");
+};
+
+databaseRequest.onsuccess = function(event) {
+  const db = event.target.result;
+
+  const transaction = db.transaction("music", "readonly");
+  const request = transaction.objectStore("music").get("lastTrack");
+
+  request.onsuccess = function() {
+    if (request.result) {
+      loadMusic(request.result.blob);
+      filename.textContent =
+        "Offline music: " + request.result.name;
+    }
+  };
+};
+
+function loadMusic(blob) {
+  if (currentURL) URL.revokeObjectURL(currentURL);
+
+  currentURL = URL.createObjectURL(blob);
+  player.src = currentURL;
+  player.playbackRate = Number(speed.value);
 }
+
+file.addEventListener("change", function() {
+  const selectedFile = this.files[0];
+  if (!selectedFile) return;
+
+  const db = databaseRequest.result;
+
+  const transaction = db.transaction("music", "readwrite");
+
+  transaction.objectStore("music").put({
+    name: selectedFile.name,
+    blob: selectedFile
+  }, "lastTrack");
+
+  transaction.oncomplete = function() {
+    loadMusic(selectedFile);
+    filename.textContent =
+      "Saved offline: " + selectedFile.name;
+
+    player.play().catch(() => {
+      player.style.display = "block";
+      filename.textContent += " — Press play to start.";
+    });
+  };
+
+  transaction.onerror = function() {
+    filename.textContent = "Could not save music offline.";
+  };
+});
+
+player.addEventListener("play", () => {
+  character.classList.add("playing");
+});
 
 function stopBounce() {
   character.classList.remove("playing");
 }
 
-player.addEventListener("play", startBounce);
 player.addEventListener("pause", stopBounce);
 player.addEventListener("ended", stopBounce);
 
@@ -186,24 +246,12 @@ speed.addEventListener("change", function() {
   player.playbackRate = Number(this.value);
 });
 
-file.addEventListener("change", function() {
-  const selectedFile = this.files[0];
-  if (!selectedFile) return;
-
-  if (currentURL) URL.revokeObjectURL(currentURL);
-
-  currentURL = URL.createObjectURL(selectedFile);
-  player.src = currentURL;
-  player.playbackRate = Number(speed.value);
-
-  filename.textContent = "Selected: " + selectedFile.name;
-
-  player.play().catch(() => {
-    filename.textContent =
-      "Selected: " + selectedFile.name + " — Press play to start.";
-    player.style.display = "block";
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Offline setup failed:", error));
   });
-});
+}
 </script>
 
 </body>
