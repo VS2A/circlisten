@@ -220,33 +220,50 @@ function pictureURL(user){
   avatarURL=user.picture instanceof Blob?URL.createObjectURL(user.picture):defaultAvatar(user.username);
   return avatarURL;
 }
-$("profilePreview").src=defaultAvatar("?");
+const previewImage=$("profilePreview");
+previewImage.src=defaultAvatar("?");
+previewImage.style.display="block";
+let previewReadToken=0;
 $("profileInput").addEventListener("change",()=>{
   const f=$("profileInput").files && $("profileInput").files[0];
+  const token=++previewReadToken;
   selectedProfile=null;
   if(!f){
-    $("profilePreview").src=defaultAvatar("?");
+    previewImage.src=defaultAvatar("?");
     $("profileStatus").textContent="A profile picture is required for new accounts.";
     return;
   }
   if(!f.type || !f.type.startsWith("image/")){
     $("profileInput").value="";
+    previewImage.src=defaultAvatar("?");
     $("profileStatus").textContent="Please choose a valid image file.";
     return;
   }
   if(f.size>5*1024*1024){
     $("profileInput").value="";
+    previewImage.src=defaultAvatar("?");
     $("profileStatus").textContent="Please choose an image smaller than 5 MB.";
     return;
   }
+  // Retain the selected file immediately, even if Login is tapped quickly.
+  selectedProfile=f;
+  $("profileStatus").textContent="Loading picture preview…";
   const reader=new FileReader();
   reader.onload=()=>{
-    $("profilePreview").src=reader.result;
-    $("profileStatus").textContent="Picture ready: "+f.name;
-    selectedProfile=f;
+    if(token!==previewReadToken)return;
+    if(typeof reader.result!=="string"){
+      selectedProfile=null;
+      $("profileStatus").textContent="Could not preview that image. Please choose another.";
+      return;
+    }
+    previewImage.src=reader.result;
+    previewImage.style.display="block";
+    $("profileStatus").textContent="Preview ready: "+f.name;
   };
   reader.onerror=()=>{
+    if(token!==previewReadToken)return;
     selectedProfile=null;
+    previewImage.src=defaultAvatar("?");
     $("profileStatus").textContent="Could not preview that image. Please choose another.";
   };
   reader.readAsDataURL(f);
@@ -410,13 +427,4 @@ function showLeaderboard(){
     tracks.sort((a,b)=>b.count-a.count);leaderboardList.replaceChildren();
     if(!tracks.length){leaderboardList.innerHTML='<p class="empty">No uploads yet. Upload your first audio!</p>';return;}
     tracks.slice(0,10).forEach((track,i)=>{
-      const row=document.createElement("div");row.className="leader-row";
-      const rank=document.createElement("span");rank.className="rank";rank.textContent="#"+(i+1);
-      const name=document.createElement("span");name.className="track-name";name.textContent=track.name;
-      const count=document.createElement("span");count.className="upload-count";count.textContent=track.count+(track.count===1?" upload":" uploads");
-      row.append(rank,name,count);leaderboardList.append(row);
-    });
-  }).catch(()=>{leaderboardList.innerHTML='<p class="empty">Leaderboard unavailable.</p>';});
-}
-player.addEventListener("play",()=>character.classList.add("playing"));
-function stopBounce()
+      const ro
