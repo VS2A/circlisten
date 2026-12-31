@@ -28,6 +28,7 @@ body {
   z-index: 2;
   text-align: center;
   width: 100%;
+  max-width: 600px;
   padding: 25px;
 }
 
@@ -142,7 +143,70 @@ select {
 
 audio { display: none; }
 
-/* New Year confetti */
+/* Leaderboard */
+.leaderboard {
+  margin: 30px auto;
+  padding: 20px;
+  background: #101010;
+  border: 2px solid #00eaff;
+  border-radius: 18px;
+  text-align: left;
+  box-shadow: 0 0 15px #00eaff22;
+}
+
+.leaderboard h2 {
+  color: #00eaff;
+  font-size: 20px;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+.leaderboard-subtitle {
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.leader-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 5px;
+  border-bottom: 1px solid #333;
+}
+
+.leader-row:last-child {
+  border-bottom: none;
+}
+
+.rank {
+  color: #ed32d5;
+  font-weight: bold;
+  min-width: 28px;
+}
+
+.track-name {
+  flex: 1;
+  color: white;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.upload-count {
+  color: #00eaff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.empty {
+  color: #888;
+  text-align: center;
+  font-size: 14px;
+  padding: 15px 0;
+}
+
+/* Confetti */
 .confetti {
   position: fixed;
   top: -20px;
@@ -154,15 +218,11 @@ audio { display: none; }
 }
 
 @keyframes fall {
-  0% {
-    transform: translateY(-20px) rotate(0deg);
-  }
-  100% {
+  to {
     transform: translateY(110vh) rotate(720deg);
   }
 }
 
-/* Sparkles */
 .sparkle {
   position: fixed;
   color: #00eaff;
@@ -222,11 +282,21 @@ audio { display: none; }
     </select>
   </div>
 
-  <audio id="player" controls></audio>
+  <section class="leaderboard">
+    <h2>🏆 MOST UPLOADED AUDIOS</h2>
+    <div class="leaderboard-subtitle">
+      ALL-TIME UPLOAD RANKINGS
+    </div>
+    <div id="leaderboardList" aria-live="polite">
+      <p class="empty">Loading leaderboard...</p>
+    </div>
+  </section>
 
   <p style="color:#ed32d5;">
     ✨ Cheers to 2027! ✨
   </p>
+
+  <audio id="player" controls></audio>
 
 </div>
 
@@ -236,9 +306,165 @@ const player = document.getElementById("player");
 const filename = document.getElementById("filename");
 const character = document.getElementById("character");
 const speed = document.getElementById("speed");
+const leaderboardList =
+  document.getElementById("leaderboardList");
 
 let currentURL = null;
+let db;
 
+// Open permanent local database
+const databaseRequest = indexedDB.open("CirclistenDB", 2);
+
+databaseRequest.onupgradeneeded = function(event) {
+  const database = event.target.result;
+
+  if (!database.objectStoreNames.contains("music")) {
+    database.createObjectStore("music");
+  }
+
+  if (!database.objectStoreNames.contains("leaderboard")) {
+    database.createObjectStore("leaderboard", {
+      keyPath: "name"
+    });
+  }
+};
+
+databaseRequest.onsuccess = function(event) {
+  db = event.target.result;
+
+  showLeaderboard();
+  restoreLastMusic();
+};
+
+databaseRequest.onerror = function() {
+  leaderboardList.innerHTML =
+    '<p class="empty">Could not open local database.</p>';
+  filename.textContent = "Local storage is unavailable.";
+};
+
+// Restore previously uploaded music
+function restoreLastMusic() {
+  const transaction = db.transaction("music", "readonly");
+  const request = transaction.objectStore("music").get("lastTrack");
+
+  request.onsuccess = function() {
+    if (request.result) {
+      loadMusic(request.result.blob);
+      filename.textContent =
+        "Offline music: " + request.result.name;
+    }
+  };
+}
+
+// Load selected audio
+function loadMusic(blob) {
+  if (currentURL) URL.revokeObjectURL(currentURL);
+
+  currentURL = URL.createObjectURL(blob);
+  player.src = currentURL;
+  player.playbackRate = Number(speed.value);
+}
+
+// Upload audio and increase leaderboard count
+file.addEventListener("change", function() {
+  const selectedFile = this.files[0];
+  if (!selectedFile || !db) return;
+
+  const transaction = db.transaction(
+    ["music", "leaderboard"], "readwrite"
+  );
+
+  const musicStore = transaction.objectStore("music");
+  const leaderboardStore =
+    transaction.objectStore("leaderboard");
+
+  musicStore.put({
+    name: selectedFile.name,
+    blob: selectedFile
+  }, "lastTrack");
+
+  const getRequest =
+    leaderboardStore.get(selectedFile.name);
+
+  getRequest.onsuccess = function() {
+    const existing = getRequest.result;
+
+    leaderboardStore.put({
+      name: selectedFile.name,
+      count: existing ? existing.count + 1 : 1
+    });
+  };
+
+  transaction.oncomplete = function() {
+    loadMusic(selectedFile);
+    filename.textContent =
+      "Saved offline: " + selectedFile.name;
+
+    showLeaderboard();
+
+    player.play().catch(() => {
+      player.style.display = "block";
+      filename.textContent += " — Press play to start.";
+    });
+  };
+
+  transaction.onerror = function() {
+    filename.textContent =
+      "Could not save upload or update leaderboard.";
+  };
+});
+
+// Display all-time top 10
+function showLeaderboard() {
+  if (!db) return;
+
+  const transaction = db.transaction(
+    "leaderboard", "readonly"
+  );
+
+  const request = transaction
+    .objectStore("leaderboard")
+    .getAll();
+
+  request.onsuccess = function() {
+    const tracks = request.result
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    leaderboardList.replaceChildren();
+
+    if (tracks.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = "No uploads yet. Upload your first audio!";
+      leaderboardList.appendChild(empty);
+      return;
+    }
+
+    tracks.forEach((track, index) => {
+      const row = document.createElement("div");
+      row.className = "leader-row";
+
+      const rank = document.createElement("span");
+      rank.className = "rank";
+      rank.textContent = "#" + (index + 1);
+
+      const name = document.createElement("span");
+      name.className = "track-name";
+      name.textContent = track.name;
+
+      const count = document.createElement("span");
+      count.className = "upload-count";
+      count.textContent =
+        track.count + (track.count === 1 ? " upload" : " uploads");
+
+      row.append(rank, name, count);
+      leaderboardList.appendChild(row);
+    });
+  };
+}
+
+// Bouncing face
 player.addEventListener("play", () => {
   character.classList.add("playing");
 });
@@ -250,30 +476,12 @@ function stopBounce() {
 player.addEventListener("pause", stopBounce);
 player.addEventListener("ended", stopBounce);
 
+// Music speed
 speed.addEventListener("change", function() {
   player.playbackRate = Number(this.value);
 });
 
-file.addEventListener("change", function() {
-  const selectedFile = this.files[0];
-  if (!selectedFile) return;
-
-  if (currentURL) URL.revokeObjectURL(currentURL);
-
-  currentURL = URL.createObjectURL(selectedFile);
-  player.src = currentURL;
-  player.playbackRate = Number(speed.value);
-
-  filename.textContent = "Selected: " + selectedFile.name;
-
-  player.play().catch(() => {
-    filename.textContent =
-      "Selected: " + selectedFile.name + " — Press play to start.";
-    player.style.display = "block";
-  });
-});
-
-// Confetti
+// New Year confetti
 const colors = ["#ed32d5", "#00eaff", "#ffffff", "#ffdd00"];
 
 for (let i = 0; i < 45; i++) {
