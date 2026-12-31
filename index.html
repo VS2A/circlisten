@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Music</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050505;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  text-align: center;
+  width: 100%;
+  padding: 25px;
+}
+
+h1 {
+  font-size: 28px;
+  letter-spacing: 3px;
+}
+
+.character {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  margin: 55px auto 35px;
+  background: #ed32d5;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.face {
+  color: black;
+  font-size: 32px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.character.playing .face {
+  animation: bounce 0.35s infinite alternate ease-in-out;
+}
+
+@keyframes bounce {
+  from {
+    transform: translateY(-3px) scale(1);
+  }
+  to {
+    transform: translateY(9px) scale(1.12);
+  }
+}
+
+.headphones {
+  position: absolute;
+  width: 105px;
+  height: 75px;
+  top: -27px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid #00eaff;
+  border-bottom: none;
+  border-radius: 70px 70px 0 0;
+}
+
+.headphones::before,
+.headphones::after {
+  content: "";
+  position: absolute;
+  width: 19px;
+  height: 40px;
+  background: #00eaff;
+  border-radius: 10px;
+  top: 35px;
+}
+
+.headphones::before {
+  left: -13px;
+}
+
+.headphones::after {
+  right: -13px;
+}
+
+.upload {
+  background: #ed32d5;
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 30px;
+  font-size: 17px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.upload:hover {
+  background: #ff55e7;
+}
+
+#file {
+  display: none;
+}
+
+#filename {
+  color: #00eaff;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+audio {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>MY MUSIC</h1>
+
+  <div class="character" id="character">
+    <div class="headphones"></div>
+    <div class="face">-_-</div>
+  </div>
+
+  <button class="upload"
+    onclick="document.getElementById('file').click()">
+    Upload File
+  </button>
+
+  <input type="file" id="file"
+    accept="audio/*,video/mp4,.mp4">
+
+  <p id="filename">No music selected</p>
+
+  <audio id="player" controls></audio>
+
+</div>
+
+<script>
+const file = document.getElementById("file");
+const player = document.getElementById("player");
+const filename = document.getElementById("filename");
+const character = document.getElementById("character");
+
+let currentURL = null;
+
+function startBounce() {
+  character.classList.add("playing");
+}
+
+function stopBounce() {
+  character.classList.remove("playing");
+}
+
+player.addEventListener("play", startBounce);
+player.addEventListener("pause", stopBounce);
+player.addEventListener("ended", stopBounce);
+
+file.addEventListener("change", function() {
+  const selectedFile = this.files[0];
+
+  if (!selectedFile) return;
+
+  if (currentURL) {
+    URL.revokeObjectURL(currentURL);
+  }
+
+  currentURL = URL.createObjectURL(selectedFile);
+  player.src = currentURL;
+
+  filename.textContent = "Selected: " + selectedFile.name;
+
+  player.play().catch(() => {
+    filename.textContent =
+      "Selected: " + selectedFile.name +
+      " — Press play to start.";
+    player.style.display = "block";
+  });
+});
+</script>
+
+</body>
+</html>
