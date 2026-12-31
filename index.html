@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050505">
-<title>Circlisten</title>
+<title>Circlisten - New Year 2027</title>
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -20,9 +20,12 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow-x: hidden;
 }
 
 .container {
+  position: relative;
+  z-index: 2;
   text-align: center;
   width: 100%;
   padding: 25px;
@@ -31,6 +34,19 @@ body {
 h1 {
   font-size: 30px;
   letter-spacing: 3px;
+}
+
+.event {
+  color: #00eaff;
+  font-size: 20px;
+  font-weight: bold;
+  text-shadow: 0 0 12px #00eaff;
+  animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 5px #00eaff; }
+  to { text-shadow: 0 0 22px #ed32d5; }
 }
 
 .character {
@@ -43,6 +59,7 @@ h1 {
   display: flex;
   justify-content: center;
   align-items: center;
+  box-shadow: 0 0 25px #ed32d5;
 }
 
 .face {
@@ -124,13 +141,59 @@ select {
 }
 
 audio { display: none; }
+
+/* New Year confetti */
+.confetti {
+  position: fixed;
+  top: -20px;
+  z-index: 1;
+  width: 9px;
+  height: 15px;
+  pointer-events: none;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+  }
+  100% {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}
+
+/* Sparkles */
+.sparkle {
+  position: fixed;
+  color: #00eaff;
+  pointer-events: none;
+  animation: sparkle 2s ease-in-out infinite alternate;
+}
+
+@keyframes sparkle {
+  from {
+    opacity: 0.2;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
   <h1>Circlisten</h1>
+
+  <div class="event">
+    🎆 HAPPY NEW YEAR 2027! 🎆
+  </div>
+
+  <p>Welcome to a new year of music!</p>
 
   <div class="character" id="character">
     <div class="headphones"></div>
@@ -161,6 +224,10 @@ audio { display: none; }
 
   <audio id="player" controls></audio>
 
+  <p style="color:#ed32d5;">
+    ✨ Cheers to 2027! ✨
+  </p>
+
 </div>
 
 <script>
@@ -171,65 +238,6 @@ const character = document.getElementById("character");
 const speed = document.getElementById("speed");
 
 let currentURL = null;
-
-const databaseRequest = indexedDB.open("CirclistenDB", 1);
-
-databaseRequest.onupgradeneeded = function(event) {
-  const db = event.target.result;
-  db.createObjectStore("music");
-};
-
-databaseRequest.onsuccess = function(event) {
-  const db = event.target.result;
-
-  const transaction = db.transaction("music", "readonly");
-  const request = transaction.objectStore("music").get("lastTrack");
-
-  request.onsuccess = function() {
-    if (request.result) {
-      loadMusic(request.result.blob);
-      filename.textContent =
-        "Offline music: " + request.result.name;
-    }
-  };
-};
-
-function loadMusic(blob) {
-  if (currentURL) URL.revokeObjectURL(currentURL);
-
-  currentURL = URL.createObjectURL(blob);
-  player.src = currentURL;
-  player.playbackRate = Number(speed.value);
-}
-
-file.addEventListener("change", function() {
-  const selectedFile = this.files[0];
-  if (!selectedFile) return;
-
-  const db = databaseRequest.result;
-
-  const transaction = db.transaction("music", "readwrite");
-
-  transaction.objectStore("music").put({
-    name: selectedFile.name,
-    blob: selectedFile
-  }, "lastTrack");
-
-  transaction.oncomplete = function() {
-    loadMusic(selectedFile);
-    filename.textContent =
-      "Saved offline: " + selectedFile.name;
-
-    player.play().catch(() => {
-      player.style.display = "block";
-      filename.textContent += " — Press play to start.";
-    });
-  };
-
-  transaction.onerror = function() {
-    filename.textContent = "Could not save music offline.";
-  };
-});
 
 player.addEventListener("play", () => {
   character.classList.add("playing");
@@ -246,10 +254,57 @@ speed.addEventListener("change", function() {
   player.playbackRate = Number(this.value);
 });
 
+file.addEventListener("change", function() {
+  const selectedFile = this.files[0];
+  if (!selectedFile) return;
+
+  if (currentURL) URL.revokeObjectURL(currentURL);
+
+  currentURL = URL.createObjectURL(selectedFile);
+  player.src = currentURL;
+  player.playbackRate = Number(speed.value);
+
+  filename.textContent = "Selected: " + selectedFile.name;
+
+  player.play().catch(() => {
+    filename.textContent =
+      "Selected: " + selectedFile.name + " — Press play to start.";
+    player.style.display = "block";
+  });
+});
+
+// Confetti
+const colors = ["#ed32d5", "#00eaff", "#ffffff", "#ffdd00"];
+
+for (let i = 0; i < 45; i++) {
+  const piece = document.createElement("div");
+  piece.className = "confetti";
+  piece.style.left = Math.random() * 100 + "vw";
+  piece.style.background =
+    colors[Math.floor(Math.random() * colors.length)];
+  piece.style.animationDuration =
+    (3 + Math.random() * 5) + "s";
+  piece.style.animationDelay =
+    (-Math.random() * 8) + "s";
+  document.body.appendChild(piece);
+}
+
+// Sparkles
+for (let i = 0; i < 18; i++) {
+  const star = document.createElement("div");
+  star.className = "sparkle";
+  star.textContent = "✦";
+  star.style.left = Math.random() * 100 + "vw";
+  star.style.top = Math.random() * 100 + "vh";
+  star.style.animationDelay = Math.random() * 2 + "s";
+  document.body.appendChild(star);
+}
+
+// Offline app
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Offline setup failed:", error));
+      .catch(error => console.log(error));
   });
 }
 </script>
